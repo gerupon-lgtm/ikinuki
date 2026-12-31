@@ -1,6 +1,7 @@
 /* 描画と操作。ゲームの中身は game.js が持ち、ここは state を見て描くだけ */
 import{NAMES,KINDS,LV}from'./generate.js';
 import{createGame}from'./game.js';
+import{createMemo,hit}from'./memo.js';
 import{VERSION}from'./version.js';
 
 const $=id=>document.getElementById(id);
@@ -43,8 +44,12 @@ function why(p){
   if(r.mine)return`<p>${S.gave?'めくったシールだけで、こう解けます。':'その解き方で合っています。'}</p>${steps(p,r.mine)}<p>${r.same?(S.gave?`めくりは最短の +${r.fee}秒でした。`:`めくりは最短の +${r.fee}秒。見抜きました。`):`${flips}。枠の付いたシールだけでも解けて、${best}でした。`}</p>`;
   return`<p>${S.gave?'枠の付いたシールで、こう解けます。':r.fee>=r.bestCost?`もっと短い道がありました。枠の付いたシールの ${best}です。`:`${flips}だけで正解。確実に解くなら、枠の付いたシールの ${best}です。`}</p>${steps(p,r.best)}`}
 
+/* ---- メモ ---- */
+const memo=createMemo($('stage'),{tap:(x,y)=>{const b=hit($('body'),'[data-h]',x,y);if(b){game.flip(+b.dataset.h);draw()}},change:()=>memoKeys()});
+function memoKeys(){$('undo').disabled=$('wipe-memo').disabled=memo.empty;$('hint').hidden=S.done;$('hint').style.visibility=memo.empty?'':'hidden'}
+
 /* ---- 画面 ---- */
-const HOW=['白いシールを押すと、数字が見える。書いてある秒数がタイムに足される','全部は要らない。足りる分だけめくって答える','カギのシールはめくれない','見極めは、解けるなら数字を、解けないなら理由を選ぶ','まちがいは +10秒。見極めは +20秒になることがある'];
+const HOW=['白いシールを押すと、数字が見える。書いてある秒数がタイムに足される','全部は要らない。足りる分だけめくって答える','カギのシールはめくれない','問題の上を指でなぞると、メモが書ける','見極めは、解けるなら数字を、解けないなら理由を選ぶ','まちがいは +10秒。見極めは +20秒になることがある'];
 const VIEWS={
   home(){const r=game.records();
     $('levels').innerHTML=[1,2,3].map(n=>`<button type="button" data-level="${n}" aria-pressed="${n===S.level}">${LV[n].n}</button>`).join('');
@@ -60,9 +65,12 @@ const VIEWS={
     for(const b of $('judge').children)b.setAttribute('aria-pressed',b.dataset.k===S.ans);
     $('ok').disabled=!S.ans;$('ans').className=W?'w':'';$('ans').innerHTML=W||`${S.ans}<i></i> <small>${p.u}</small>`;$('fb').textContent=S.msg||'答え';
     $('give').disabled=$('hold').disabled=$('how').disabled=S.done;$('wipe').disabled=S.done||!S.ans;
+    q.memo??=[];memo.use(q.memo);memoKeys();
     if(S.done){p.b?.s.forEach(i=>$('body').querySelector(`[data-h="${i}"]`)?.classList.add('best'));
       $('res').innerHTML=S.msg.replace(/^正解/,wide('正解'));$('why').innerHTML=why(p);
-      $('next').textContent=S.i<S.qs.length-1?'次の問題':S.five?'結果を見る':'終わる'}},
+      $('next').textContent=S.i<S.qs.length-1?'次の問題':S.five?'結果を見る':'終わる';
+      $('play').classList.remove('tight'); // 長い解き方で画面からはみ出すときだけ、行間を詰める
+      if(document.documentElement.scrollHeight>innerHeight)$('play').classList.add('tight')}},
   end(){const r=S.result,b=game.records();
     $('et').innerHTML=wide(r.isBest?(r.old?'自己ベスト更新':'はじめての記録'):r.good===5?'全問正解':'５問おわり');
     $('big').innerHTML=time(r.total)+(r.total<60?'<small> 秒</small>':'');
@@ -71,7 +79,7 @@ const VIEWS={
     const max=Math.max(...S.qs.map(game.time));
     $('rows').innerHTML=S.qs.map(q=>`<div class="row"><span>${NAMES[q.p.kind]}</span><span class="bar">${[q.think,q.fee,q.miss].map(v=>`<i style="width:${v/max*100}%"></i>`).join('')}</span><span>${time(game.time(q))}</span></div>`).join('')}};
 function cover(){
-  const w=S.view==='play'&&S.paused;$('cover').hidden=!w;$('play').style.visibility=w?'hidden':'';if(!w)return;
+  const w=S.view==='play'&&S.paused;if(w)memo.cancel();$('cover').hidden=!w;$('play').style.visibility=w?'hidden':'';if(!w)return;
   $('ct').innerHTML=wide({pause:'一時停止',how:'遊び方',quit:'やめますか？'}[w]);
   $('cb').innerHTML=w==='how'?`<ul>${HOW.map(t=>`<li>・${t}</li>`).join('')}</ul>`:w==='quit'?(S.five?'ここまでのタイムは消えます。<br>連続正解の記録は残ります。':'最初の画面に戻ります。'):'タイムは止まっています。<br>問題は隠してあります。';
   $('cs').textContent=`${S.i+1}問目　${time(game.total())}`;
@@ -94,14 +102,13 @@ function start(){
   draw();tick()}
 
 /* ---- 操作 ---- */
-const ACT={start,home:game.home,next:game.next,give:game.give,del:()=>game.press('del'),pause:()=>game.pause('pause'),how:()=>game.pause('how'),'ask-quit':()=>game.pause('quit'),resume:game.resume,yes:game.quit,'quit-count':game.quit};
+const ACT={undo:memo.undo,'clear-memo':memo.clear,start,home:game.home,next:game.next,give:game.give,del:()=>game.press('del'),pause:()=>game.pause('pause'),how:()=>game.pause('how'),'ask-quit':()=>game.pause('quit'),resume:game.resume,yes:game.quit,'quit-count':game.quit};
 $('pad').innerHTML=[1,2,3,4,5,6,7,8,9,'clear',0,'ok'].map(k=>`<button type="button" data-k="${k}"${k==='ok'?' id="ok"':k==='clear'?' aria-label="入力を全部消す"':''}>${k==='clear'?'C':k==='ok'?'決定':k}</button>`).join('');
 $('practice').innerHTML=KINDS.map((k,i)=>`<button type="button" data-one="${k}"><small>F${i+1}</small>${NAMES[k]}</button>`).join('');
 $('ver').textContent=`v${VERSION}　© 2026 SIKUMI LAB`;
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
   if(e.detail)b.blur(); // 指やマウスで押したボタンに、あとのEnterキーを取られないようにする
-  if(d.demo){demo[d.demo].open=true;drawDemo();return}
   if(d.act)ACT[d.act]();else if(d.k)d.k==='ok'?game.answer():game.press(d.k);else if(d.h)game.flip(+d.h);
   else if(d.level)game.setLevel(+d.level);else if(d.one)game.startOne(d.one);else return;
   draw()});
@@ -116,7 +123,9 @@ document.addEventListener('keydown',e=>{
   if(k){e.preventDefault();game.press(k);draw()}
   else if(e.key==='Enter'&&!e.repeat&&!e.target.closest?.('button')){e.preventDefault();S.done?game.next():game.answer();draw()}});
 
-/* 最初の画面の見本。押してめくるのを試せる */
-const demo=[[170,25,4,14],[310,60,2,6],[225,95,0,9,'open'],[140,125,3,5],[195,155,2,4],[250,185,0,6,'lock'],[140,215,3,9],[30,120,6,17]].map(([x,y,cost,val,s])=>({x,y,cost,val,open:s==='open',lock:s==='lock'}));
-function drawDemo(){$('demo').innerHTML=figure({pt:[[30,25],[310,25],[310,95],[140,95],[140,155],[250,155],[250,215],[30,215]],hs:demo}).replaceAll('data-h=','data-demo=')}
+/* 最初の画面の見本。なぞる・押すをその場で試せる */
+const sample=[[170,25,4,14],[310,60,2,6],[225,95,0,9,'open'],[140,125,3,5],[195,155,2,4],[250,185,0,6,'lock'],[140,215,3,9],[30,120,6,17]].map(([x,y,cost,val,s])=>({x,y,cost,val,open:s==='open',lock:s==='lock'}));
+const trial=[];
+function drawDemo(){$('demo').innerHTML=figure({pt:[[30,25],[310,25],[310,95],[140,95],[140,155],[250,155],[250,215],[30,215]],hs:sample}).replaceAll('<button type="button"','<button type="button" tabindex="-1"')}
+createMemo($('sample'),{tap:(x,y)=>{const b=hit($('demo'),'[data-h]',x,y),h=b&&sample[b.dataset.h];if(h&&!h.lock){h.open=true;drawDemo()}}}).use(trial);
 drawDemo();draw();

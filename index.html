@@ -32,10 +32,10 @@
   <p id="boot">SIKUMI LAB　頭の体操</p>
   <h1>イキヌキ</h1>
   <p id="tag">ヒラメキ、スッキリ。</p>
-  <div class="paper" data-t="見本"><div class="fig" id="demo"></div></div>
+  <div class="paper" id="sample" data-t="見本"><div class="fig" id="demo"></div></div>
   <ul id="lead">
     <li><b>押す</b>数字が見える（タイムに+秒）</li>
-    <li><b>カギ</b>めくれない</li>
+    <li><b>なぞる</b>メモを書く　<b>カギ</b>めくれない</li>
   </ul>
   <div id="levels" role="group" aria-label="難しさ"></div>
   <button type="button" class="go" data-act="start"><span class="tall">&gt; 5問はじめる</span></button>
@@ -62,14 +62,14 @@
 <!-- S-02 問題 と S-03 答え -->
 <main id="play" hidden>
   <div id="top"><div id="dots" role="img"></div><span id="plus" hidden></span><span id="clock"></span></div>
-  <div class="paper" id="stage"><p id="ask"></p><p id="note"></p><div id="body"></div></div>
+  <div class="paper" id="stage"><p id="ask"></p><p id="note"></p><div id="body"></div><p id="hint">指でなぞるとメモ</p></div>
   <div id="judge" hidden><button type="button" data-k="lack">足りない<small>答えが決まらない</small></button><button type="button" data-k="bad">成り立たない<small>話に矛盾がある</small></button></div>
   <div id="bar"><span id="fb" role="status"></span><span id="ans"></span></div>
   <div id="pad"></div>
   <div id="done" hidden><p id="res" role="status"></p><div id="why"></div><button type="button" class="go" id="next" data-act="next"></button></div>
   <div class="fk f8">
-    <button type="button" disabled><small>F1</small>1つ戻す</button>
-    <button type="button" disabled><small>F2</small>メモ消す</button>
+    <button type="button" id="undo" data-act="undo"><small>F1</small>1つ戻す</button>
+    <button type="button" id="wipe-memo" data-act="clear-memo"><small>F2</small>メモ消す</button>
     <button type="button" id="give" data-act="give"><small>F3 +30秒</small>答え見る</button>
     <button type="button" data-act="ask-quit"><small>F4</small>やめる</button>
     <button type="button" id="hold" data-act="pause"><small>F5</small>一時停止</button>

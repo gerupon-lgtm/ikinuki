@@ -49,7 +49,7 @@ button:disabled{cursor:default}
 #tag{font-size:20px}
 #tag::after{content:"";display:inline-block;width:11px;height:20px;background:var(--ink);margin-left:6px;vertical-align:-3px;animation:blink 1s steps(2) infinite}
 @keyframes blink{to{opacity:0}}
-#lead{font-size:17px}#lead b{display:inline-block;min-width:3em;color:var(--mark)}
+#lead{font-size:17px}#lead b{display:inline-block;min-width:3.5em;color:var(--mark)}
 #levels{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 #levels button{background:none;border:2px solid var(--line);font-size:17px;padding:0}
 #levels button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -74,7 +74,9 @@ button:disabled{cursor:default}
 #ask{font-size:20px;line-height:1.35}
 #ask .eq{display:flex;align-items:center;gap:6px;font-size:28px;line-height:1.2}#ask .eq b{padding:0 9px}
 #note{line-height:1.4;margin-top:2px;color:var(--soft)}
-#body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 0 4px}
+#body{flex:1;display:flex;flex-direction:column;align-items:center;padding:14px 0 4px} /* 上にそろえる。答えの画面で枠の高さが変わっても、図とメモがずれない */
+.ink{position:absolute;inset:0;width:100%;height:100%;color:var(--pen);touch-action:none;cursor:crosshair}
+#hint{color:var(--soft);line-height:22px;text-align:right}
 #play .fig{margin:0}
 .plates{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
 .plates>div{background:var(--fill);padding:8px 6px;text-align:center}
@@ -114,6 +116,9 @@ button:disabled{cursor:default}
 #why ol.two{grid-template-columns:1fr 1fr;column-gap:14px}#why .two li:last-child:nth-child(odd){grid-column:1/-1}
 #why li{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:2px 0}
 #why li span{font-size:16px;text-align:right}
+
+.tight #done{gap:3px}.tight #res{line-height:1.15}.tight .go{min-height:46px}
+.tight #why{font-size:16px;line-height:1.3}.tight #why b{font-size:17px}.tight #why ol{margin:1px 0;gap:0}.tight #why li{padding:1px 0}
 
 /* 一時停止・遊び方・やめる確認 */
 #cover{position:fixed;inset:env(safe-area-inset-top) 0 auto;z-index:5;background:var(--bg);gap:18px;font-size:18px}
