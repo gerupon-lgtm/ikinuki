@@ -1,7 +1,7 @@
 /* 電波がなくても遊べるように、ファイル一式を端末に入れておく係（設計書9.5）。
    扱うのはファイルだけ。遊んだ記録（localStorage）には触らない。 */
 /* 自動で書かれる部分：ここから（node tools/release.mjs --write） */
-const VERSION='0.5.0';
+const VERSION='1.0.0';
 const FILES={
   'index.html':'cb672aca4a5de164a06ddf141bf8086f08503f33085e390f4ea67efd6386a395',
   'style.css':'2d85d18ba43c0c370bd610851f3af41ec5c0efb20cef0109c505fde66c5a21c4',
@@ -15,7 +15,7 @@ const FILES={
   'src/sound.js':'ef68043990c14654b7a89f3ba620447b6728b1c744892b2ec0002c68926d8de7',
   'src/store.js':'3a8c6a5963bc6986d48807cb4c8da01d7dc2e4fe267a79bf6a24cc8d8e4a9a63',
   'src/update.js':'4b13a5b54bf5a4fb50b07bb37bff038a4ebae0bc5c2f70e8a6d83382fb6b231c',
-  'src/version.js':'357c51d93c4e57196b90221e8700acfbbc86266081172700d3e9f07d652137c0',
+  'src/version.js':'ba5cc59a82b733161057cdf5a14d7f55d5d74f53a4246a058b23561b6ab67c17',
   'src/view.js':'8eeee585fef4667f976d16ad4258b8ce8697bee7f67142a2866ef5ea76bf7359',
   'icons/favicon.svg':'3edca4d47c9ef4f0b3d2ce49b170efb4592eb0fe62b102ae32f0feef27ab777a',
   'icons/favicon-32.png':'618975d0d1bb9d9c870cd614903ba105c4dc3dc4c13e4f85fd9f134b3f8dee57',
