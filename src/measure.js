@@ -6,8 +6,17 @@ const round = n => Math.round(n * 10) / 10;
 const probe = document.createElement('div');
 probe.style.cssText = 'position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;box-sizing:content-box;width:0;height:100dvh;'
   + 'padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
-document.body.append(probe);
+document.documentElement.append(probe);
+const unit = u => { // vhなどの単位が、実際に何ピクセルになるか
+  const e = document.createElement('div');
+  e.style.cssText = `position:fixed;top:0;visibility:hidden;width:0;height:100${u}`;
+  document.documentElement.append(e);
+  const h = round(e.getBoundingClientRect().height);
+  e.remove();
+  return h;
+};
 
+const root = document.documentElement;
 let last = '';
 
 function measure() {
@@ -27,6 +36,7 @@ function measure() {
     inner: innerHeight,
     screen: `${screen.width}×${screen.height}`,
     side: `左${round(left)} 右${round(right)}`,
+    units: ['vh', 'lvh', 'svh'].map(unit).join('／'),
     font: round(parseFloat(getComputedStyle(document.body).fontSize)),
   };
   for (const id in v) $(id).textContent = v[id];
@@ -41,6 +51,7 @@ function measure() {
     `使える高さ: ${v.useH} / 使える幅: ${v.useW}`,
     `上の余白: ${v.top} / 下の余白: ${v.bottom} / ${v.side}`,
     `dvh: ${v.dvh} / inner: ${v.inner} / 画面全体: ${v.screen} / 倍率: ${round(devicePixelRatio * 100) / 100}`,
+    `vh／lvh／svh: ${v.units} / 下まで広げる: ${root.classList.contains('fill') ? 'ON' : 'OFF'} / 枠の高さ: ${round(document.querySelector('main').getBoundingClientRect().height)}`,
     `16の文字: ${v.font}`,
     navigator.userAgent,
   ].join('\n');
@@ -50,6 +61,13 @@ measure();
 // 開いた直後は余白の値が遅れて届くことがあるため、測り続ける
 setInterval(measure, 500);
 addEventListener('resize', measure);
+
+$('fill').addEventListener('click', () => {
+  const on = root.classList.toggle('fill');
+  $('fill').textContent = `下まで広げる：${on ? 'ON' : 'OFF'}`;
+  $('fill').setAttribute('aria-pressed', on);
+  measure();
+});
 
 $('copy').addEventListener('click', async () => {
   let ok = true;

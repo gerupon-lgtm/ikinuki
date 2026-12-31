@@ -27,7 +27,7 @@
 <body>
 <!-- T-02: 画面の高さを測るための仮の画面。T-05でゲームの画面に置きかえる -->
 <main>
-  <h1>イキヌキ ＞ 画面の測定</h1>
+  <h1>イキヌキ ＞ 画面の測定2</h1>
   <p id="mode" role="status">測定中</p>
   <dl class="big">
     <div><dt>使える高さ</dt><dd id="useH">-</dd></div>
@@ -41,8 +41,10 @@
     <div><dt>スマホの画面全体</dt><dd id="screen">-</dd></div>
     <div><dt>左右の余白</dt><dd id="side">-</dd></div>
     <div><dt>16の文字の実際</dt><dd id="font">-</dd></div>
+    <div><dt>vh／lvh／svh</dt><dd id="units">-</dd></div>
   </dl>
   <p class="note">白い枠が、使える範囲です。枠の線が4辺とも見えて、時計や操作バーに重ならなければOK。</p>
+  <button id="fill" type="button" aria-pressed="false">下まで広げる：OFF</button>
   <button id="copy" type="button">数値をコピー</button>
 </main>
 <script src="src/measure.js"></script>
