@@ -2,6 +2,7 @@
 import assert from'node:assert/strict';
 import{createGame,memoryRecords}from'../src/game.js';
 import{createStore}from'../src/store.js';
+import{createSound}from'../src/sound.js';
 import{KINDS}from'../src/generate.js';
 
 let t=0;const wait=s=>{t+=s*1000},near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} と ${b} が合わない`);
@@ -13,6 +14,13 @@ const five=(g,f=solve)=>{g.startFive();g.countDone();for(let i=0;i<5;i++){f(g,i)
 const until=(g,ok)=>{for(;;){g.startOne(KINDS[Math.random()*5|0]);if(ok(g.question().p))return;g.pause('quit');g.quit()}};
 
 const disk=()=>{const m=new Map;return{m,getItem:k=>m.get(k)??null,setItem:(k,v)=>void m.set(k,String(v))}};
+
+/* 鳴らす代わりに、音の高さと始まり・終わりを書き取る */
+const recorder=()=>{const notes=[],param={setValueAtTime(){},linearRampToValueAtTime(){}};
+  return{notes,Context:class{state='running';currentTime=0;createOscillator(){const n={};notes.push(n);return{frequency:{set value(v){n.hz=v}},set type(v){n.type=v},connect(){},start(t){n.from=t},stop(t){if(t===undefined)n.cut=true;else n.to=t}}}createGain(){return{gain:param,connect(){}}}}}};
+const NAME={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+/* 設計書5.6の書き方「E6(2)」を、高さと長さに直す */
+const score=(s,u)=>{let at=0;const o=[];for(const[,n,oct,len]of s.matchAll(/([A-G]♭?|休み)(\d?)\(([\d.]+)\)/g)){if(n!=='休み')o.push([440*2**((12*(+oct+1)+NAME[n[0]]-(n[1]?1:0)-69)/12),at*u]);at+=+len}return[o,at*u]};
 
 const T={
 'カウント中は進まず、1問目が出てから計る'(){const g=setup();g.startFive();wait(3);assert.equal(g.state.view,'count');near(g.total(),0);g.prepareOne();wait(1);near(g.total(),0);g.countDone();near(g.total(),0);wait(2);near(g.total(),2)},
@@ -36,6 +44,15 @@ const T={
   const h=setup();until(h,p=>p.v==='ok');h.press('lack');h.answer();assert.equal(h.question().miss,20);type(h,99999);h.answer();assert.equal(h.question().miss,30)},
 'DELは1文字、Cは全部消す。0は先頭に残らない'(){const g=setup();g.startOne('scale');type(g,'0123456');assert.equal(g.state.ans,'12345');g.press('del');assert.equal(g.state.ans,'1234');g.press('clear');assert.equal(g.state.ans,'');g.press('lack');assert.equal(g.state.ans,'')},
 '答えの説明：最短で解けば「同じ」になる'(){const g=setup();for(let n=0;n<200;n++){until(g,p=>p.b);const p=g.question().p;p.b.s.filter(i=>!p.hs[i].k).forEach(i=>g.flip(i));solve(g);const r=g.review();assert.ok(r.same&&r.mine&&r.best);g.next()}},
+'音：正答率ごとの曲が設計書の楽譜どおりで、音が重ならない'(){const one=s=>s.split(' ').map(n=>n+'(1)').join(' ');
+  const low='E5(2) D5(1) C5(3) D5(2) E5(1) G5(5)',mid='C5(1) E5(1) G5(2) A5(1) G5(1) E5(2) G5(2) C6(5)';
+  const want=[['C5(2) B4(2) B♭4(2) A4(3) 休み(1) G4(1.5) 休み(0.5) C4(1.5) 休み(0.5) C4(3)',.085],[low,.085],[low,.085],[mid,.08],[mid,.08],[one('C5 E5 G5 C6 F5 A5 C6 F6 G5 B5 D6 G6')+' E6(2) D6(1) E6(1) G6(2) 休み(1) G6(1) C7(6)',.075]];
+  want.forEach(([s,u],good)=>{const r=recorder();createSound({Context:r.Context}).jingle(good);const[sc,len]=score(s,u);assert.equal(r.notes.length,sc.length);
+    r.notes.forEach((n,i)=>{near(n.hz,sc[i][0]);near(n.from-.005,sc[i][1]);assert.equal(n.type,'square');if(i)assert.ok(r.notes[i-1].to<=n.from+1e-9,'音が重なる')});assert.ok(r.notes.at(-1).to<=len+.02)})},
+'音：次の音で前の曲を止める。OFFでは鳴らない。鳴らせない端末でも止まらない'(){const r=recorder(),s=createSound({Context:r.Context});s.jingle(5);const n=r.notes.length;s.se('key');assert.ok(r.notes.slice(0,n).every(x=>x.cut));s.on=false;assert.ok(r.notes.every(x=>x.cut));const m=r.notes.length;s.se('ok');s.jingle(3);assert.equal(r.notes.length,m);
+  for(const C of[undefined,class{constructor(){throw new Error('だめ')}}]){const z=createSound({Context:C});z.se('ok');z.jingle(0);z.stop()}},
+'音：できごとに合った音が出て、正解の数で曲が決まる'(){const g=setup();g.startFive();g.countDone();for(let i=0;i<5;i++){if(i===0)miss(g);if(i===1)g.give();else solve(g);g.next()}
+  assert.deepEqual(g.sounds.filter(x=>x!=='key'),['go','ng','ok','give','ok','ok','ok','end']);assert.equal(g.state.result.good,3)},
 '保存：閉じて開いても残り、難易度どうしで混ざらない'(){const d=disk(),a=createStore(()=>d);const g=createGame({now:()=>t,records:a.records,level:3});five(g,g=>{wait(2);solve(g)});a.level=3;a.sound=false;
   const b=createStore(()=>d);near(b.records.get(3).best,10);assert.equal(b.records.get(3).streak,5);assert.equal(b.records.get(3).max,5);assert.equal(b.level,3);assert.equal(b.sound,false);assert.deepEqual(b.records.get(2),{best:0,streak:0,max:0});
   assert.deepEqual([...d.m.keys()].sort(),['best.hard','level','max.hard','sound','streak.hard'].map(k=>'ikinuki.'+k))},

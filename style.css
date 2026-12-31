@@ -1,5 +1,7 @@
 /* 昔のパソコンの、文字だけの画面（設計書5.4）。読みやすさを優先し、横縞やにじみは付けない。
    --pen は手書きの線だけに使う */
+/* 使う文字だけに絞った書体。文言を足したら tools/make-font.py で作り直す */
+@font-face{font-family:DotGothic16;src:url(fonts/DotGothic16-ikinuki.woff2) format("woff2");font-display:block}
 :root{color-scheme:dark;
   --bg:#07442f;--ink:#f6fff4;--soft:#c3e6d4;--line:#74b397;--fill:#0b553c;--mark:#ffe66b;--onmark:#07301f;--pen:#ff9ad0;
   --s1:#f6fff4;--s2:#ffe66b;--s3:#7fe3ff;
@@ -55,6 +57,8 @@ button:disabled{cursor:default}
 #levels button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #rec{display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
 #rec b{margin-left:6px;color:var(--mark);font-size:20px}
+
+#opt{display:flex;align-items:center;gap:12px}#opt .snd{min-width:88px;font-size:17px}
 
 /* 開始前のカウント */
 #count,#cover{height:var(--h);min-height:0}
@@ -119,6 +123,9 @@ button:disabled{cursor:default}
 
 .tight #done{gap:3px}.tight #res{line-height:1.15}.tight .go{min-height:46px}
 .tight #why{font-size:16px;line-height:1.3}.tight #why b{font-size:17px}.tight #why ol{margin:1px 0;gap:0}.tight #why li{padding:1px 0}
+
+/* 正解の演出。枠の下のほうに重ねて打ち出す */
+#cheer{position:absolute;left:12px;right:12px;bottom:12px;min-height:110px;padding:8px 12px;background:var(--bg);border:2px solid var(--mark);color:var(--mark);font-size:20px;line-height:1.5;white-space:pre-wrap;pointer-events:none}
 
 /* 一時停止・遊び方・やめる確認 */
 #cover{position:fixed;inset:env(safe-area-inset-top) 0 auto;z-index:5;background:var(--bg);gap:18px;font-size:18px}

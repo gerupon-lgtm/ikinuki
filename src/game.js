@@ -1,5 +1,5 @@
 /* 進行・タイム・一時停止・記録の計算（設計書2章・6章）。画面には触らない。
-   画面は、下の関数を呼んだあとに state を見て描く。emit には音の名前が届く（鳴らすのはT-08） */
+   画面は、下の関数を呼んだあとに state を見て描く。emit には音の名前が届く（鳴らすのは sound.js） */
 import{makeProblem,dealKinds,LV}from'./generate.js';
 import{combo,explain}from'./solve.js';
 

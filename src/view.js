@@ -2,11 +2,17 @@
 import{NAMES,KINDS,LV}from'./generate.js';
 import{createGame}from'./game.js';
 import{createStore}from'./store.js';
+import{createSound}from'./sound.js';
 import{createMemo,hit}from'./memo.js';
+import{setupUpdate}from'./update.js';
 import{VERSION}from'./version.js';
 
 const $=id=>document.getElementById(id);
-const store=createStore(),game=createGame({records:store.records,level:store.level}),S=game.state;
+const store=createStore(),sound=createSound({on:store.sound});
+let cheerNow=false;
+const game=createGame({records:store.records,level:store.level,emit(name){
+  if(name==='end')sound.jingle(S.result.good);else sound.se(name);
+  if(name==='ok')cheerNow=true}}),S=game.state;
 const REASON={lack:'足りない',bad:'成り立たない'};
 const fmt=s=>s<60?s.toFixed(1):Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0');
 const time=s=>fmt(Math.floor(s*10+1e-6)/10); // 切り捨てでそろえる（59.96が「60.0」にならないように）
@@ -49,6 +55,22 @@ function why(p){
 const memo=createMemo($('stage'),{tap:(x,y)=>{const b=hit($('body'),'[data-h]',x,y);if(b){game.flip(+b.dataset.h);draw()}},change:()=>memoKeys()});
 function memoKeys(){$('undo').disabled=$('wipe-memo').disabled=memo.empty;$('hint').hidden=S.done;$('hint').style.visibility=memo.empty?'':'hidden'}
 
+/* ---- 音 ---- */
+function soundKeys(){for(const b of document.querySelectorAll('.snd')){b.lastElementChild.textContent=sound.on?'音 ON':'音 OFF';b.setAttribute('aria-label',`音 ${sound.on?'オン':'オフ'}`)}}
+function toggleSound(){sound.on=store.sound=!sound.on;sound.se('start')}
+
+/* ---- 正解の演出：昔の端末のように、結果が1文字ずつ打ち出される（設計書5.5） ---- */
+let typing=0;
+const uncheer=()=>{clearTimeout(typing);$('cheer')?.remove()};
+function cheer(p){
+  uncheer();const lines=[`> 答え ${REASON[p.v]||p.val+p.u}`,'> 照合 ........ OK','スッキリ！'],all=lines.join('').length;
+  const el=document.createElement('div');el.id='cheer';el.setAttribute('aria-hidden','true');$('stage').append(el);
+  const show=n=>{let k=n;el.innerHTML=lines.map((l,i)=>{if(k<=0)return'';const t=l.slice(0,k);k-=l.length;return`<div>${i<2?t.replace('>','&gt;'):'&gt; '+wide(t)}${k<=0&&n<all?'█':''}</div>`}).join('')};
+  // 図や表に重なるときは、読み終わるころに片付ける
+  const finish=()=>{show(all);if(el.getBoundingClientRect().top<$('body').lastElementChild.getBoundingClientRect().bottom)typing=setTimeout(uncheer,1200)};
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return finish();
+  let n=0;const step=()=>{if(++n>=all)return finish();show(n);typing=setTimeout(step,26)};step()}
+
 /* ---- 画面 ---- */
 const HOW=['白いシールを押すと、数字が見える。書いてある秒数がタイムに足される','全部は要らない。足りる分だけめくって答える','カギのシールはめくれない','問題の上を指でなぞると、メモが書ける','見極めは、解けるなら数字を、解けないなら理由を選ぶ','まちがいは +10秒。見極めは +20秒になることがある'];
 const VIEWS={
@@ -86,11 +108,13 @@ function cover(){
   $('cs').textContent=`${S.i+1}問目　${time(game.total())}`;
   $('yn').hidden=w!=='quit';$('resume').hidden=$('quit2').disabled=$('resume2').disabled=w==='quit'}
 const clock=()=>{if(S.view==='play')$('clock').textContent=time(game.total())};
-let shown='';
+let shown='',update=()=>{};
 function draw(){
   for(const v in VIEWS)$(v).hidden=v!==S.view;
-  VIEWS[S.view]();clock();cover();
-  const key=`${S.view}/${S.i}/${S.paused}`;if(key!==shown){shown=key;scrollTo(0,0);if(S.paused)$(S.paused==='quit'?'no':'resume').focus({preventScroll:true})}}
+  VIEWS[S.view]();clock();cover();soundKeys();
+  if(!S.done)uncheer();if(cheerNow){cheerNow=false;cheer(game.question().p)}
+  const key=`${S.view}/${S.i}/${S.paused}`;if(key!==shown){shown=key;scrollTo(0,0);if(S.paused)$(S.paused==='quit'?'no':'resume').focus({preventScroll:true})}
+  if(S.view==='home')update()}
 setInterval(()=>{if(S.view==='play'&&!S.paused&&!S.done)clock()},100);
 
 /* 3・2・1。数えている間に問題を作っておく */
@@ -98,12 +122,12 @@ let timer=0;
 function start(){
   clearTimeout(timer);game.startFive();if(S.view!=='count')return;
   let n=3;const tick=()=>{if(S.view!=='count')return;if(!n){game.countDone();draw();return}
-    $('cn').textContent=n--;const at=performance.now()+1000;
+    $('cn').textContent=n--;sound.se('count');const at=performance.now()+1000;
     const prep=()=>{if(game.prepareOne())timer=setTimeout(prep,50);else timer=setTimeout(tick,Math.max(0,at-performance.now()))};timer=setTimeout(prep,30)};
   draw();tick()}
 
 /* ---- 操作 ---- */
-const ACT={undo:memo.undo,'clear-memo':memo.clear,start,home:game.home,next:game.next,give:game.give,del:()=>game.press('del'),pause:()=>game.pause('pause'),how:()=>game.pause('how'),'ask-quit':()=>game.pause('quit'),resume:game.resume,yes:game.quit,'quit-count':game.quit};
+const ACT={sound:toggleSound,undo:memo.undo,'clear-memo':memo.clear,start,home:game.home,next:game.next,give:game.give,del:()=>game.press('del'),pause:()=>game.pause('pause'),how:()=>game.pause('how'),'ask-quit':()=>game.pause('quit'),resume:game.resume,yes:game.quit,'quit-count':game.quit};
 $('pad').innerHTML=[1,2,3,4,5,6,7,8,9,'clear',0,'ok'].map(k=>`<button type="button" data-k="${k}"${k==='ok'?' id="ok"':k==='clear'?' aria-label="入力を全部消す"':''}>${k==='clear'?'C':k==='ok'?'決定':k}</button>`).join('');
 $('practice').innerHTML=KINDS.map((k,i)=>`<button type="button" data-one="${k}"><small>F${i+1}</small>${NAMES[k]}</button>`).join('');
 $('ver').textContent=`v${VERSION}　© 2026 SIKUMI LAB`;
@@ -113,7 +137,7 @@ document.addEventListener('click',e=>{
   if(d.act)ACT[d.act]();else if(d.k)d.k==='ok'?game.answer():game.press(d.k);else if(d.h)game.flip(+d.h);
   else if(d.level){game.setLevel(+d.level);store.level=S.level}else if(d.one)game.startOne(d.one);else return;
   draw()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){game.hide();draw()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){sound.stop();game.hide();draw()}});
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.altKey||e.metaKey)return;
   const screen=S.paused?$('cover'):$(S.view),f=/^F([1-8])$/.exec(e.key);
@@ -130,5 +154,6 @@ const trial=[];
 function drawDemo(){$('demo').innerHTML=figure({pt:[[30,25],[310,25],[310,95],[140,95],[140,155],[250,155],[250,215],[30,215]],hs:sample}).replaceAll('<button type="button"','<button type="button" tabindex="-1"')}
 createMemo($('sample'),{tap:(x,y)=>{const b=hit($('demo'),'[data-h]',x,y),h=b&&sample[b.dataset.h];if(h&&!h.lock){h.open=true;drawDemo()}}}).use(trial);
 drawDemo();draw();
+update=setupUpdate(()=>S.view==='home');
 // ホーム画面から開いているときは、空き容量が減っても記録を消さないよう端末に頼む
 if(matchMedia('(display-mode: standalone)').matches)navigator.storage?.persist?.().catch(()=>{});
