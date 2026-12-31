@@ -54,20 +54,20 @@ const T={
   for(const C of[undefined,class{constructor(){throw new Error('だめ')}}]){const z=createSound({Context:C});z.se('ok');z.jingle(0);z.stop()}},
 '音：できごとに合った音が出て、正解の数で曲が決まる'(){const g=setup();g.startFive();g.countDone();for(let i=0;i<5;i++){if(i===0)miss(g);if(i===1)g.give();else solve(g);g.next()}
   assert.deepEqual(g.sounds.filter(x=>x!=='key'),['go','ng','ok','give','ok','ok','ok','end']);assert.equal(g.state.result.good,3)},
-'ひとこと：どんな結果でも必ず出て、言い切らない。言ってはいけない言葉がない'(){const seen=new Set;let n=0;const r=()=>Math.random();
+'ひとこと：どんな結果でも必ず出て、言い切らない。言ってはいけない言葉がない'(){const seen=new Set,ends={};let n=0;const r=()=>Math.random();
   for(let i=0;i<60000;i++){const ks=[...KINDS].sort(()=>r()-.5),wide=r()<.5?90:8,qs=ks.map(kind=>{const x=r(),gave=x<.12,miss=gave?30:x<.3?10:0;return{kind,think:.5+r()*wide,fee:r()<.4?0:Math.ceil(r()*20),miss,clean:!miss,gave}});
     const T=q=>q.think+q.fee+q.miss,W=wordsFor(qs),max=Math.max(...qs.map(T)),min=Math.min(...qs.map(T));assert.ok(W.length);
-    for(const w of W){seen.add(w);n++;assert.match(w,/(かも|かもしれません)。$/);assert.ok(w.length<=44,w);assert.doesNotMatch(w,/脳|頭がい|頭の回転|IQ|老化|認知|予防|健康|疲れ|ストレス|性格|能力|才能|診断|効果|効きます|です。$/);
+    for(const w of W){seen.add(w);n++;const end=/(のかも。|ようです。|と言えそうです。|ではないでしょうか。|のでしょうか。|ように見えます。|のかもしれません。|？|気がします。|ころでしょうか。)$/.exec(w);assert.ok(end,'言い切っている: '+w);const kindless=w.replace(/「.+」/,'');ends[end[1]]??=kindless;assert.equal(ends[end[1]],kindless,'結び方が重なる');assert.ok(!w.includes('、'),w);assert.ok(w.length<=44,w);assert.doesNotMatch(w,/脳|頭がい|頭の回転|IQ|老化|認知|予防|健康|疲れ|ストレス|性格|能力|才能|診断|効果|効きます/);
       // 前半の事実が、結果と合っているか
       if(/一度もめくらず/.test(w))assert.ok(qs.every(q=>!q.fee&&!q.gave));if(/5問とも/.test(w))assert.ok(qs.every(q=>q.clean));
-      if(/最後は自分で/.test(w))assert.ok(qs.some(q=>!q.clean)&&qs.every(q=>!q.gave));if(/答えを見る/.test(w))assert.ok(qs.some(q=>q.gave));
+      if(/最後は自分で/.test(w))assert.ok(qs.some(q=>!q.clean)&&qs.every(q=>!q.gave));if(/答えを見て/.test(w))assert.ok(qs.some(q=>q.gave));
       const k=/いちばん時間を使ったのは「(.+)」/.exec(w),f=/いちばん速かったのは「(.+)」/.exec(w);if(k)assert.equal(k[1],NAMES[qs.find(q=>T(q)===max).kind]);if(f)assert.equal(f[1],NAMES[qs.find(q=>T(q)===min).kind]);
       if(/長かったのは1問目/.test(w))assert.equal(T(qs[0]),max);if(/速かったのは5問目/.test(w))assert.equal(T(qs[4]),min);
-      const a=qs.reduce((s,q)=>s+q.think,0),b=qs.reduce((s,q)=>s+q.fee,0);if(/めくった秒数のほうが/.test(w))assert.ok(b>a);if(/じっくり考えた/.test(w))assert.ok(a>b*3)}
+      const a=qs.reduce((s,q)=>s+q.think,0),b=qs.reduce((s,q)=>s+q.fee,0);if(/めくった秒数が多め/.test(w))assert.ok(b>a);if(/じっくり考えた/.test(w))assert.ok(a>b*3)}
     if(W.length>1)assert.notEqual(pickWord(qs,W[0]),W[0])}
   const same=KINDS.map(kind=>({kind,think:5,fee:2,miss:0,clean:false,gave:false}));assert.ok(wordsFor(same).length);
   assert.ok(seen.size>=8+KINDS.length*2-1,`出た言葉 ${seen.size}種`)},
-'ひとこと：5問の結果で1つ決まり、保存は増えない'(){const d=disk(),st=createStore(()=>d),g=createGame({now:()=>t,records:st.records});five(g,(g,i)=>{wait(1+i);if(i===2)g.give();else solve(g)});const w=g.state.result.word;assert.ok(wordsFor(g.state.qs.map(q=>({...q,kind:q.p.kind}))).includes(w));assert.ok(!JSON.stringify([...d.m]).includes('かも'));assert.ok([...d.m.keys()].every(k=>/^ikinuki\.(best|streak|max)\.normal$/.test(k)))},
+'ひとこと：5問の結果で1つ決まり、保存は増えない'(){const d=disk(),st=createStore(()=>d),g=createGame({now:()=>t,records:st.records});five(g,(g,i)=>{wait(1+i);if(i===2)g.give();else solve(g)});const w=g.state.result.word;assert.ok(wordsFor(g.state.qs.map(q=>({...q,kind:q.p.kind}))).includes(w));assert.ok(!JSON.stringify([...d.m]).includes(w));assert.ok([...d.m.keys()].every(k=>/^ikinuki\.(best|streak|max)\.normal$/.test(k)))},
 '保存：閉じて開いても残り、難易度どうしで混ざらない'(){const d=disk(),a=createStore(()=>d);const g=createGame({now:()=>t,records:a.records,level:3});five(g,g=>{wait(2);solve(g)});a.level=3;a.sound=false;
   const b=createStore(()=>d);near(b.records.get(3).best,10);assert.equal(b.records.get(3).streak,5);assert.equal(b.records.get(3).max,5);assert.equal(b.level,3);assert.equal(b.sound,false);assert.deepEqual(b.records.get(2),{best:0,streak:0,max:0});
   assert.deepEqual([...d.m.keys()].sort(),['best.hard','level','max.hard','sound','streak.hard'].map(k=>'ikinuki.'+k))},

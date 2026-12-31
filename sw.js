@@ -1,12 +1,12 @@
 /* 電波がなくても遊べるように、ファイル一式を端末に入れておく係（設計書9.5）。
    扱うのはファイルだけ。遊んだ記録（localStorage）には触らない。 */
 /* 自動で書かれる部分：ここから（node tools/release.mjs --write） */
-const VERSION='1.1.0';
+const VERSION='1.1.1';
 const FILES={
   'index.html':'e76b2e0a4f4f1c8eda06652f19b3e9c63a81b280380c7d8300177cc7d876be6e',
   'style.css':'7add035073725ccb2ae67ca9054c4ee70da27a66c5f0415c3cba818fc05f4c8b',
   'manifest.webmanifest':'0670a9101216052583a1d5251ff70753d9e07027b56d5f4c3e2bb98816bbeaae',
-  'fonts/DotGothic16-ikinuki.woff2':'8914cae501ed7856991ea4534b2ada805e31a1a62f6b62dd2327055aa19114a1',
+  'fonts/DotGothic16-ikinuki.woff2':'afe748158d527a157e3693cafe40bc10f8f41f40d1e7cb0f35195eee488e4b4d',
   'src/game.js':'b3c69d5f9ffb0385f92a72de3d983626010977724088dc93fc6c33ec468c9d73',
   'src/generate.js':'b18b1e9b5a9b71c3cfc506eece36e634991409acbb07395a43212286bc4fd591',
   'src/judge-data.js':'fa5d79c84ef02aada24827de801fe405ec2dfa653207f0c2e767bc2e5c2bd475',
@@ -15,9 +15,9 @@ const FILES={
   'src/sound.js':'ef68043990c14654b7a89f3ba620447b6728b1c744892b2ec0002c68926d8de7',
   'src/store.js':'3a8c6a5963bc6986d48807cb4c8da01d7dc2e4fe267a79bf6a24cc8d8e4a9a63',
   'src/update.js':'4b13a5b54bf5a4fb50b07bb37bff038a4ebae0bc5c2f70e8a6d83382fb6b231c',
-  'src/version.js':'10527d9e6b7eb59c77feb47febfbebb657122b45bd3b486bd3097adc14862f76',
+  'src/version.js':'54ddf56caf1bdb3dc927b1cfb8a6ad312f0da32e981b4e494a23f3e055f50801',
   'src/view.js':'60eb3af473534049c58a36801de1d48e1892e3b7ae7acf333716b3de700d9f5e',
-  'src/word.js':'d45582dd89a0132d21da77e67453e38fd7654d8889db214009ac201776e1fec8',
+  'src/word.js':'5b19a417c61d71a45450be1d13e8f637eec44024f17db682513ae13ff0b1f1cd',
   'icons/favicon.svg':'3edca4d47c9ef4f0b3d2ce49b170efb4592eb0fe62b102ae32f0feef27ab777a',
   'icons/favicon-32.png':'618975d0d1bb9d9c870cd614903ba105c4dc3dc4c13e4f85fd9f134b3f8dee57',
   'icons/favicon-16.png':'8c9dfd8fdc8418b77a0f03d726c0118817cc7b0aeb45303fad72a37922ebbf99',
