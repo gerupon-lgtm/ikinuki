@@ -1,6 +1,7 @@
 /* 進行・タイム・記録の検査（設計書10.1）。使い方: node tools/check-game.mjs */
 import assert from'node:assert/strict';
 import{createGame,memoryRecords}from'../src/game.js';
+import{createStore}from'../src/store.js';
 import{KINDS}from'../src/generate.js';
 
 let t=0;const wait=s=>{t+=s*1000},near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} と ${b} が合わない`);
@@ -10,6 +11,8 @@ const solve=g=>{const p=g.question().p;p.v&&p.v!=='ok'?g.press(p.v):type(g,p.val
 const miss=g=>{const p=g.question().p;type(g,p.val===99999?1:99999);g.answer();assert.ok(!g.state.done)};
 const five=(g,f=solve)=>{g.startFive();g.countDone();for(let i=0;i<5;i++){f(g,i);g.next()}assert.equal(g.state.view,'end')};
 const until=(g,ok)=>{for(;;){g.startOne(KINDS[Math.random()*5|0]);if(ok(g.question().p))return;g.pause('quit');g.quit()}};
+
+const disk=()=>{const m=new Map;return{m,getItem:k=>m.get(k)??null,setItem:(k,v)=>void m.set(k,String(v))}};
 
 const T={
 'カウント中は進まず、1問目が出てから計る'(){const g=setup();g.startFive();wait(3);assert.equal(g.state.view,'count');near(g.total(),0);g.prepareOne();wait(1);near(g.total(),0);g.countDone();near(g.total(),0);wait(2);near(g.total(),2)},
@@ -33,6 +36,13 @@ const T={
   const h=setup();until(h,p=>p.v==='ok');h.press('lack');h.answer();assert.equal(h.question().miss,20);type(h,99999);h.answer();assert.equal(h.question().miss,30)},
 'DELは1文字、Cは全部消す。0は先頭に残らない'(){const g=setup();g.startOne('scale');type(g,'0123456');assert.equal(g.state.ans,'12345');g.press('del');assert.equal(g.state.ans,'1234');g.press('clear');assert.equal(g.state.ans,'');g.press('lack');assert.equal(g.state.ans,'')},
 '答えの説明：最短で解けば「同じ」になる'(){const g=setup();for(let n=0;n<200;n++){until(g,p=>p.b);const p=g.question().p;p.b.s.filter(i=>!p.hs[i].k).forEach(i=>g.flip(i));solve(g);const r=g.review();assert.ok(r.same&&r.mine&&r.best);g.next()}},
+'保存：閉じて開いても残り、難易度どうしで混ざらない'(){const d=disk(),a=createStore(()=>d);const g=createGame({now:()=>t,records:a.records,level:3});five(g,g=>{wait(2);solve(g)});a.level=3;a.sound=false;
+  const b=createStore(()=>d);near(b.records.get(3).best,10);assert.equal(b.records.get(3).streak,5);assert.equal(b.records.get(3).max,5);assert.equal(b.level,3);assert.equal(b.sound,false);assert.deepEqual(b.records.get(2),{best:0,streak:0,max:0});
+  assert.deepEqual([...d.m.keys()].sort(),['best.hard','level','max.hard','sound','streak.hard'].map(k=>'ikinuki.'+k))},
+'保存：初めてのときと、値が壊れているときは初期値'(){for(const v of[null,'','NaN','-3','abc','1e999','{}','Infinity','undefined','５']){const d=disk();if(v!==null)for(const k of['best','streak','max'])for(const n of['easy','normal','hard'])d.setItem(`ikinuki.${k}.${n}`,v);if(v!==null){d.setItem('ikinuki.level',v);d.setItem('ikinuki.sound',v)}
+  const s=createStore(()=>d);for(const l of[1,2,3])assert.deepEqual(s.records.get(l),{best:0,streak:0,max:0},String(v));assert.equal(s.level,2);assert.equal(s.sound,true)}},
+'保存：1つ壊れても、ほかの記録は残る'(){const d=disk();d.setItem('ikinuki.best.normal','壊れた');d.setItem('ikinuki.max.normal','12');d.setItem('ikinuki.best.easy','70.25');const s=createStore(()=>d);assert.deepEqual(s.records.get(2),{best:0,streak:0,max:12});assert.equal(s.records.get(1).best,70.25)},
+'保存できない端末でも、最後まで遊べる'(){for(const f of[()=>{throw new Error('禁止')},()=>undefined,()=>({getItem:()=>null,setItem(){throw new Error('満杯')}})]){const s=createStore(f),g=createGame({now:()=>t,records:s.records,level:s.level});five(g,g=>{wait(1);solve(g)});near(s.records.get(2).best,5);assert.equal(s.records.get(2).streak,5);s.level=1;assert.equal(s.level,1);s.sound=false;assert.equal(s.sound,false)}},
 };
 let ng=0;for(const[n,f]of Object.entries(T)){try{f();console.log('○ '+n)}catch(e){ng++;console.log('× '+n+'\n   '+(e.stack||e).split('\n').slice(0,4).join('\n   '))}}
 console.log(ng?`結果：不合格（${ng}項目）`:`結果：合格（${Object.keys(T).length}項目）`);process.exit(ng?1:0);

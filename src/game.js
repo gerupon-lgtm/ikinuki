@@ -6,13 +6,13 @@ import{combo,explain}from'./solve.js';
 const FEE={wrong:10,wrongJudge:20,give:30}; // 加算の秒数（設計書2.1）
 const REASON={lack:'足りない',bad:'成り立たない'};
 
-/* 記録。いまは開いている間だけ覚える。端末への保存はT-07で足す */
+/* 開いている間だけの記録。検査用。本番は store.js の記録を渡す */
 export function memoryRecords(){
   const m={};const of=lv=>m[lv]??={best:0,streak:0,max:0};
   return{get:lv=>({...of(lv)}),set:(lv,k,v)=>{of(lv)[k]=v}}}
 
-export function createGame({now=()=>performance.now(),random=Math.random,records=memoryRecords(),emit=()=>{},make=makeProblem}={}){
-  const S={view:'home',level:2,paused:'',five:false,i:0,qs:[],ans:'',done:false,gave:false,msg:'',result:null};
+export function createGame({now=()=>performance.now(),random=Math.random,records=memoryRecords(),emit=()=>{},make=makeProblem,level=2}={}){
+  const S={view:'home',level,paused:'',five:false,i:0,qs:[],ans:'',done:false,gave:false,msg:'',result:null};
   let kinds=[],lastFirst='';
   const Q=()=>S.qs[S.i],P=()=>Q().p;
   const question=k=>({p:make(k,S.level,random),think:0,since:null,fee:0,miss:0,clean:true,flips:0});

@@ -1,11 +1,12 @@
 /* 描画と操作。ゲームの中身は game.js が持ち、ここは state を見て描くだけ */
 import{NAMES,KINDS,LV}from'./generate.js';
 import{createGame}from'./game.js';
+import{createStore}from'./store.js';
 import{createMemo,hit}from'./memo.js';
 import{VERSION}from'./version.js';
 
 const $=id=>document.getElementById(id);
-const game=createGame(),S=game.state;
+const store=createStore(),game=createGame({records:store.records,level:store.level}),S=game.state;
 const REASON={lack:'足りない',bad:'成り立たない'};
 const fmt=s=>s<60?s.toFixed(1):Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0');
 const time=s=>fmt(Math.floor(s*10+1e-6)/10); // 切り捨てでそろえる（59.96が「60.0」にならないように）
@@ -110,7 +111,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
   if(e.detail)b.blur(); // 指やマウスで押したボタンに、あとのEnterキーを取られないようにする
   if(d.act)ACT[d.act]();else if(d.k)d.k==='ok'?game.answer():game.press(d.k);else if(d.h)game.flip(+d.h);
-  else if(d.level)game.setLevel(+d.level);else if(d.one)game.startOne(d.one);else return;
+  else if(d.level){game.setLevel(+d.level);store.level=S.level}else if(d.one)game.startOne(d.one);else return;
   draw()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){game.hide();draw()}});
 document.addEventListener('keydown',e=>{
@@ -129,3 +130,5 @@ const trial=[];
 function drawDemo(){$('demo').innerHTML=figure({pt:[[30,25],[310,25],[310,95],[140,95],[140,155],[250,155],[250,215],[30,215]],hs:sample}).replaceAll('<button type="button"','<button type="button" tabindex="-1"')}
 createMemo($('sample'),{tap:(x,y)=>{const b=hit($('demo'),'[data-h]',x,y),h=b&&sample[b.dataset.h];if(h&&!h.lock){h.open=true;drawDemo()}}}).use(trial);
 drawDemo();draw();
+// ホーム画面から開いているときは、空き容量が減っても記録を消さないよう端末に頼む
+if(matchMedia('(display-mode: standalone)').matches)navigator.storage?.persist?.().catch(()=>{});
