@@ -25,27 +25,88 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<!-- T-02: 画面の高さを測るための仮の画面。T-05でゲームの画面に置きかえる -->
-<main>
-  <h1>イキヌキ ＞ 画面の測定</h1>
-  <p id="mode" role="status">測定中</p>
-  <dl class="big">
-    <div><dt>使える高さ</dt><dd id="useH">-</dd></div>
-    <div><dt>使える幅</dt><dd id="useW">-</dd></div>
-    <div><dt>上の余白</dt><dd id="top">-</dd></div>
-    <div><dt>下の余白</dt><dd id="bottom">-</dd></div>
-  </dl>
-  <dl class="sub">
-    <div><dt>ページの高さ（dvh）</dt><dd id="dvh">-</dd></div>
-    <div><dt>ページの高さ（inner）</dt><dd id="inner">-</dd></div>
-    <div><dt>スマホの画面全体</dt><dd id="screen">-</dd></div>
-    <div><dt>左右の余白</dt><dd id="side">-</dd></div>
-    <div><dt>16の文字の実際</dt><dd id="font">-</dd></div>
-    <div><dt>vh／lvh／svh</dt><dd id="units">-</dd></div>
-  </dl>
-  <p class="note">白い枠が、使える範囲です。枠の線が4辺とも見えて、時計や操作バーに重ならなければOK。</p>
-  <button id="copy" type="button">数値をコピー</button>
+<noscript>イキヌキを遊ぶには、JavaScriptを有効にしてください。</noscript>
+
+<!-- S-01 最初の画面 -->
+<main id="home" hidden>
+  <p id="boot">SIKUMI LAB　頭の体操</p>
+  <h1>イキヌキ</h1>
+  <p id="tag">ヒラメキ、スッキリ。</p>
+  <div class="paper" data-t="見本"><div class="fig" id="demo"></div></div>
+  <ul id="lead">
+    <li><b>押す</b>数字が見える（タイムに+秒）</li>
+    <li><b>カギ</b>めくれない</li>
+  </ul>
+  <div id="levels" role="group" aria-label="難しさ"></div>
+  <button type="button" class="go" data-act="start"><span class="tall">&gt; 5問はじめる</span></button>
+  <div id="rec"><div>自己ベスト<b id="r-best"></b></div><div>連続正解<b id="r-streak"></b></div><div>最高連続<b id="r-max"></b></div></div>
+  <p id="ver"></p>
+  <div class="fk" id="practice" role="group" aria-label="1問だけ試す"></div>
 </main>
-<script src="src/measure.js"></script>
+
+<!-- S-07 開始前のカウント -->
+<main id="count" hidden>
+  <div class="paper" data-t="用意"><b id="cn" role="status"></b><p id="cl"></p></div>
+  <div class="fk f8">
+    <button type="button" disabled><small>F1</small>1つ戻す</button>
+    <button type="button" disabled><small>F2</small>メモ消す</button>
+    <button type="button" disabled><small>F3 +30秒</small>答え見る</button>
+    <button type="button" data-act="quit-count"><small>F4</small>やめる</button>
+    <button type="button" disabled><small>F5</small>一時停止</button>
+    <button type="button" disabled><small>F6</small>音</button>
+    <button type="button" disabled><small>F7</small>DEL</button>
+    <button type="button" disabled><small>F8</small>遊び方</button>
+  </div>
+</main>
+
+<!-- S-02 問題 と S-03 答え -->
+<main id="play" hidden>
+  <div id="top"><div id="dots" role="img"></div><span id="plus" hidden></span><span id="clock"></span></div>
+  <div class="paper" id="stage"><p id="ask"></p><p id="note"></p><div id="body"></div></div>
+  <div id="judge" hidden><button type="button" data-k="lack">足りない<small>答えが決まらない</small></button><button type="button" data-k="bad">成り立たない<small>話に矛盾がある</small></button></div>
+  <div id="bar"><span id="fb" role="status"></span><span id="ans"></span></div>
+  <div id="pad"></div>
+  <div id="done" hidden><p id="res" role="status"></p><div id="why"></div><button type="button" class="go" id="next" data-act="next"></button></div>
+  <div class="fk f8">
+    <button type="button" disabled><small>F1</small>1つ戻す</button>
+    <button type="button" disabled><small>F2</small>メモ消す</button>
+    <button type="button" id="give" data-act="give"><small>F3 +30秒</small>答え見る</button>
+    <button type="button" data-act="ask-quit"><small>F4</small>やめる</button>
+    <button type="button" id="hold" data-act="pause"><small>F5</small>一時停止</button>
+    <button type="button" disabled><small>F6</small>音</button>
+    <button type="button" id="wipe" data-act="del"><small>F7</small>DEL</button>
+    <button type="button" id="how" data-act="how"><small>F8</small>遊び方</button>
+  </div>
+</main>
+
+<!-- S-05 一時停止・遊び方 と S-06 やめますか？ -->
+<main id="cover" role="dialog" aria-modal="true" aria-labelledby="ct" hidden>
+  <div id="cc"><h2 id="ct"></h2><div id="cb"></div><p id="cs"></p></div>
+  <button type="button" class="go" id="resume" data-act="resume"><span class="tall">&gt; つづける</span></button>
+  <div id="yn" hidden><button type="button" data-act="yes"><small>Y</small>はい、やめる</button><button type="button" id="no" data-act="resume"><small>N</small>いいえ、つづける</button></div>
+  <div class="fk f8">
+    <button type="button" disabled><small>F1</small>1つ戻す</button>
+    <button type="button" disabled><small>F2</small>メモ消す</button>
+    <button type="button" disabled><small>F3 +30秒</small>答え見る</button>
+    <button type="button" id="quit2" data-act="ask-quit"><small>F4</small>やめる</button>
+    <button type="button" id="resume2" data-act="resume"><small>F5</small>つづける</button>
+    <button type="button" disabled><small>F6</small>音</button>
+    <button type="button" disabled><small>F7</small>DEL</button>
+    <button type="button" disabled><small>F8</small>遊び方</button>
+  </div>
+</main>
+
+<!-- S-04 結果 -->
+<main id="end" hidden>
+  <h1 id="et"></h1>
+  <div id="big"></div>
+  <p id="eg"></p>
+  <p id="em"></p>
+  <div class="paper" data-t="内訳"><div id="rows"></div><p id="legend"><span><i></i>考えた時間</span><span><i class="f"></i>めくり</span><span><i class="m"></i>まちがい</span></p></div>
+  <button type="button" class="go" data-act="start">もう1回</button>
+  <button type="button" class="sub" data-act="home">最初の画面へ</button>
+</main>
+
+<script type="module" src="src/view.js"></script>
 </body>
 </html>

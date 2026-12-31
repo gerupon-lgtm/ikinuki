@@ -1,0 +1,38 @@
+/* 進行・タイム・記録の検査（設計書10.1）。使い方: node tools/check-game.mjs */
+import assert from'node:assert/strict';
+import{createGame,memoryRecords}from'../src/game.js';
+import{KINDS}from'../src/generate.js';
+
+let t=0;const wait=s=>{t+=s*1000},near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} と ${b} が合わない`);
+const setup=()=>{const records=memoryRecords(),sounds=[];return Object.assign(createGame({now:()=>t,records,emit:n=>sounds.push(n)}),{rec:records,sounds})};
+const type=(g,s)=>{for(const c of String(s))g.press(c)};
+const solve=g=>{const p=g.question().p;p.v&&p.v!=='ok'?g.press(p.v):type(g,p.val);g.answer();assert.ok(g.state.done,'正しい答えで正解にならない')};
+const miss=g=>{const p=g.question().p;type(g,p.val===99999?1:99999);g.answer();assert.ok(!g.state.done)};
+const five=(g,f=solve)=>{g.startFive();g.countDone();for(let i=0;i<5;i++){f(g,i);g.next()}assert.equal(g.state.view,'end')};
+const until=(g,ok)=>{for(;;){g.startOne(KINDS[Math.random()*5|0]);if(ok(g.question().p))return;g.pause('quit');g.quit()}};
+
+const T={
+'カウント中は進まず、1問目が出てから計る'(){const g=setup();g.startFive();wait(3);assert.equal(g.state.view,'count');near(g.total(),0);g.prepareOne();wait(1);near(g.total(),0);g.countDone();near(g.total(),0);wait(2);near(g.total(),2)},
+'5ジャンルが1問ずつ出て、続けると最初が変わる'(){const g=setup();let last='';for(let i=0;i<40;i++){const seen=[];five(g,g=>{seen.push(g.question().p.kind);solve(g)});assert.deepEqual([...seen].sort(),[...KINDS].sort());assert.notEqual(seen[0],last);last=seen[0]}},
+'考えた時間＋めくり＋まちがいが、合計と合う'(){const g=setup();let want=0;
+  g.startFive();g.countDone();for(let i=0;i<5;i++){const p=g.question().p;wait(4);want+=4;p.hs.forEach((h,k)=>{if(!h.k&&!h.lock&&k%2){g.flip(k);g.flip(k);want+=h.cost}});
+    if(i===1){miss(g);want+=p.v&&p.v!=='ok'?20:10}if(i===2){g.give();want+=30}else solve(g);wait(50);g.next()}
+  near(g.total(),want);near(g.state.result.total,want)},
+'めくれないシールは押しても変わらない'(){const g=setup();until(g,p=>p.hs.some(h=>h.lock));const p=g.question().p,i=p.hs.findIndex(h=>h.lock);g.flip(i);assert.ok(!p.hs[i].open);assert.equal(g.question().fee,0)},
+'一時停止・遊び方・やめる確認の間は進まず、入力も受けない'(){for(const w of['pause','how','quit']){const g=setup();g.startOne('scale');wait(3);g.press('4');g.pause(w);wait(60);g.press('5');g.flip(0);g.answer();g.give();near(g.total(),3);assert.equal(g.state.ans,'4');assert.ok(!g.state.done);g.resume();wait(1);near(g.total(),4);assert.equal(g.state.ans,'4')}},
+'停止からやめる確認へ移り、いいえで問題に戻る'(){const g=setup();g.startOne('table');wait(2);g.pause('pause');wait(9);g.pause('quit');wait(9);assert.equal(g.state.paused,'quit');g.resume();wait(1);near(g.total(),3)},
+'答えを見ている間は進まず、やめる確認から答えに戻れる'(){const g=setup();g.startOne('fig');wait(2);solve(g);wait(9);g.pause('pause');assert.equal(g.state.paused,'');g.pause('quit');g.resume();wait(5);assert.ok(g.state.done);near(g.total(),2);g.next();assert.equal(g.state.view,'home')},
+'別のアプリへ移ると止まる。カウント中なら最初へ戻る'(){const g=setup();g.startOne('fig');wait(1);g.hide();wait(9);near(g.total(),1);assert.equal(g.state.paused,'pause');const h=setup();h.startFive();h.hide();assert.equal(h.state.view,'home');h.countDone();assert.equal(h.state.view,'home')},
+'正答率と自己ベスト'(){const g=setup();five(g,(g,i)=>{wait(10);if(i<2)miss(g);if(i===2)g.give();else solve(g)});assert.equal(g.state.result.good,2);assert.ok(g.state.result.isBest);
+  const b=g.records().best;five(g,g=>{wait(1);solve(g)});assert.equal(g.state.result.good,5);near(g.records().best,5);assert.equal(g.state.result.old,b);five(g,g=>{wait(2);solve(g)});assert.ok(!g.state.result.isBest);near(g.records().best,5)},
+'連続正解：まちがいと答えを見るで0に戻り、最高は残る'(){const g=setup();five(g);assert.equal(g.records().streak,5);g.startFive();g.countDone();solve(g);g.next();assert.equal(g.records().streak,6);miss(g);assert.equal(g.records().streak,0);solve(g);assert.equal(g.records().streak,0,'まちがえた問題は数えない');g.next();solve(g);assert.equal(g.records().streak,1);g.next();g.give();assert.equal(g.records().streak,0);assert.equal(g.records().max,6)},
+'途中でやめても連続は残り、ベストには入らない'(){const g=setup();g.startFive();g.countDone();solve(g);g.next();g.pause('quit');g.quit();assert.equal(g.state.view,'home');assert.equal(g.records().streak,1);assert.equal(g.records().best,0)},
+'1問だけのときは記録に入れない'(){const g=setup();g.startOne('word');solve(g);g.next();assert.deepEqual(g.records(),{best:0,streak:0,max:0});five(g);g.home();g.startOne('word');miss(g);assert.equal(g.records().streak,5)},
+'記録が難易度どうしで混ざらない'(){const g=setup();g.setLevel(1);five(g);g.home();g.setLevel(3);assert.deepEqual(g.records(),{best:0,streak:0,max:0});g.setLevel(1);assert.equal(g.records().streak,5)},
+'見極めの加算と、理由の選び直し'(){const g=setup();until(g,p=>p.v==='lack');g.press('bad');g.answer();assert.equal(g.question().miss,20);type(g,7);g.answer();assert.equal(g.question().miss,40);g.press('lack');g.press('lack');assert.equal(g.state.ans,'');g.press('lack');g.press('del');assert.equal(g.state.ans,'');g.press('lack');g.press('5');assert.equal(g.state.ans,'5');
+  const h=setup();until(h,p=>p.v==='ok');h.press('lack');h.answer();assert.equal(h.question().miss,20);type(h,99999);h.answer();assert.equal(h.question().miss,30)},
+'DELは1文字、Cは全部消す。0は先頭に残らない'(){const g=setup();g.startOne('scale');type(g,'0123456');assert.equal(g.state.ans,'12345');g.press('del');assert.equal(g.state.ans,'1234');g.press('clear');assert.equal(g.state.ans,'');g.press('lack');assert.equal(g.state.ans,'')},
+'答えの説明：最短で解けば「同じ」になる'(){const g=setup();for(let n=0;n<200;n++){until(g,p=>p.b);const p=g.question().p;p.b.s.filter(i=>!p.hs[i].k).forEach(i=>g.flip(i));solve(g);const r=g.review();assert.ok(r.same&&r.mine&&r.best);g.next()}},
+};
+let ng=0;for(const[n,f]of Object.entries(T)){try{f();console.log('○ '+n)}catch(e){ng++;console.log('× '+n+'\n   '+(e.stack||e).split('\n').slice(0,4).join('\n   '))}}
+console.log(ng?`結果：不合格（${ng}項目）`:`結果：合格（${Object.keys(T).length}項目）`);process.exit(ng?1:0);
