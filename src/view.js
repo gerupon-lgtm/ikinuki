@@ -99,6 +99,7 @@ const VIEWS={
     $('big').innerHTML=time(r.total)+(r.total<60?'<small> 秒</small>':'');
     $('eg').innerHTML=`${LV[S.level].n}　正答率 <b>${r.good*20}%</b>（${r.good}／5問）`;
     $('em').textContent=(r.isBest?(r.old?`前回のベストより ${(r.old-r.total).toFixed(1)}秒 速い。`:''):`自己ベストまで ${(r.total-r.old).toFixed(1)}秒。`)+`連続正解 ${b.streak}問。`;
+    $('word').lastElementChild.textContent=r.word;
     const max=Math.max(...S.qs.map(game.time));
     $('rows').innerHTML=S.qs.map(q=>`<div class="row"><span>${NAMES[q.p.kind]}</span><span class="bar">${[q.think,q.fee,q.miss].map(v=>`<i style="width:${v/max*100}%"></i>`).join('')}</span><span>${time(game.time(q))}</span></div>`).join('')}};
 function cover(){

@@ -1,5 +1,6 @@
 /* 進行・タイム・一時停止・記録の計算（設計書2章・6章）。画面には触らない。
    画面は、下の関数を呼んだあとに state を見て描く。emit には音の名前が届く（鳴らすのは sound.js） */
+import{pickWord}from'./word.js';
 import{makeProblem,dealKinds,LV}from'./generate.js';
 import{combo,explain}from'./solve.js';
 
@@ -13,7 +14,7 @@ export function memoryRecords(){
 
 export function createGame({now=()=>performance.now(),random=Math.random,records=memoryRecords(),emit=()=>{},make=makeProblem,level=2}={}){
   const S={view:'home',level,paused:'',five:false,i:0,qs:[],ans:'',done:false,gave:false,msg:'',result:null};
-  let kinds=[],lastFirst='';
+  let kinds=[],lastFirst='',lastWord='';
   const Q=()=>S.qs[S.i],P=()=>Q().p;
   const question=k=>({p:make(k,S.level,random),think:0,since:null,fee:0,miss:0,clean:true,flips:0});
   const run=()=>{Q().since=now()},stop=()=>{const q=Q();if(q.since!==null){q.think+=(now()-q.since)/1000;q.since=null}};
@@ -50,7 +51,7 @@ export function createGame({now=()=>performance.now(),random=Math.random,records
     S.ans='';emit('ng')}
   function give(){if(!active())return;wrong(FEE.give,'');finish(true);emit('give')}
   function finish(gave){
-    stop();S.done=true;S.gave=gave;const q=Q(),p=q.p;
+    stop();S.done=true;S.gave=gave;const q=Q(),p=q.p;q.gave=gave;
     if(S.five&&q.clean){const r=records.get(S.level),n=r.streak+1;put('streak',n);if(n>r.max)put('max',n)}
     // 最短の解き方に使うシールを、加算なしで見せる
     p.hs.forEach((h,i)=>{if(p.b.s.includes(i)&&!h.open){h.open=true;h.free=true}});
@@ -60,7 +61,8 @@ export function createGame({now=()=>performance.now(),random=Math.random,records
     if(S.i<S.qs.length-1){S.i++;enter()}else if(S.five)results();else home()}
   function results(){
     const t=total(),old=records.get(S.level).best,isBest=!old||t<old;if(isBest)put('best',t);
-    S.view='end';S.result={total:t,old,isBest,good:good()};emit('end')}
+    lastWord=pickWord(S.qs.map(q=>({kind:q.p.kind,think:q.think,fee:q.fee,miss:q.miss,clean:q.clean,gave:q.gave})),lastWord,random);
+    S.view='end';S.result={total:t,old,isBest,good:good(),word:lastWord};emit('end')}
 
   /* 止める。why は pause / how / quit。答えを見ているときは quit だけ */
   function pause(why='pause'){if(S.view!=='play'||(S.done&&why!=='quit'))return;stop();S.paused=why;emit(why==='pause'?'give':'flip')}

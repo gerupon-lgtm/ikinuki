@@ -1,13 +1,13 @@
 /* 電波がなくても遊べるように、ファイル一式を端末に入れておく係（設計書9.5）。
    扱うのはファイルだけ。遊んだ記録（localStorage）には触らない。 */
 /* 自動で書かれる部分：ここから（node tools/release.mjs --write） */
-const VERSION='1.0.0';
+const VERSION='1.1.0';
 const FILES={
-  'index.html':'cb672aca4a5de164a06ddf141bf8086f08503f33085e390f4ea67efd6386a395',
-  'style.css':'2d85d18ba43c0c370bd610851f3af41ec5c0efb20cef0109c505fde66c5a21c4',
+  'index.html':'e76b2e0a4f4f1c8eda06652f19b3e9c63a81b280380c7d8300177cc7d876be6e',
+  'style.css':'7add035073725ccb2ae67ca9054c4ee70da27a66c5f0415c3cba818fc05f4c8b',
   'manifest.webmanifest':'0670a9101216052583a1d5251ff70753d9e07027b56d5f4c3e2bb98816bbeaae',
-  'fonts/DotGothic16-ikinuki.woff2':'0d0279cae54e3f559b11829a0fa1ff82798f27546bd295b44ea149cbb07933b6',
-  'src/game.js':'5c08ad06b66f43150b2e3334256a8098ba28a07142261573a71d4497e652a7ac',
+  'fonts/DotGothic16-ikinuki.woff2':'8914cae501ed7856991ea4534b2ada805e31a1a62f6b62dd2327055aa19114a1',
+  'src/game.js':'b3c69d5f9ffb0385f92a72de3d983626010977724088dc93fc6c33ec468c9d73',
   'src/generate.js':'b18b1e9b5a9b71c3cfc506eece36e634991409acbb07395a43212286bc4fd591',
   'src/judge-data.js':'fa5d79c84ef02aada24827de801fe405ec2dfa653207f0c2e767bc2e5c2bd475',
   'src/memo.js':'e76d1054e7d80d36123a995eacaf3a7346147aa47c11821d2c96d37d61aab86b',
@@ -15,8 +15,9 @@ const FILES={
   'src/sound.js':'ef68043990c14654b7a89f3ba620447b6728b1c744892b2ec0002c68926d8de7',
   'src/store.js':'3a8c6a5963bc6986d48807cb4c8da01d7dc2e4fe267a79bf6a24cc8d8e4a9a63',
   'src/update.js':'4b13a5b54bf5a4fb50b07bb37bff038a4ebae0bc5c2f70e8a6d83382fb6b231c',
-  'src/version.js':'ba5cc59a82b733161057cdf5a14d7f55d5d74f53a4246a058b23561b6ab67c17',
-  'src/view.js':'8eeee585fef4667f976d16ad4258b8ce8697bee7f67142a2866ef5ea76bf7359',
+  'src/version.js':'10527d9e6b7eb59c77feb47febfbebb657122b45bd3b486bd3097adc14862f76',
+  'src/view.js':'60eb3af473534049c58a36801de1d48e1892e3b7ae7acf333716b3de700d9f5e',
+  'src/word.js':'d45582dd89a0132d21da77e67453e38fd7654d8889db214009ac201776e1fec8',
   'icons/favicon.svg':'3edca4d47c9ef4f0b3d2ce49b170efb4592eb0fe62b102ae32f0feef27ab777a',
   'icons/favicon-32.png':'618975d0d1bb9d9c870cd614903ba105c4dc3dc4c13e4f85fd9f134b3f8dee57',
   'icons/favicon-16.png':'8c9dfd8fdc8418b77a0f03d726c0118817cc7b0aeb45303fad72a37922ebbf99',
