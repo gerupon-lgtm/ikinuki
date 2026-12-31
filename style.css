@@ -19,8 +19,9 @@ h1{font-size:18px;font-weight:400}
 .sub dt{color:var(--soft)}
 .note{color:var(--soft)}
 /* iPhoneでページの高さが上の余白の分だけ短くなるとき、下まで届くかを試す */
-html.fill,.fill body{overflow:hidden}
-.fill body{position:fixed;top:0;left:0;right:0;min-height:0;height:calc(100dvh + env(safe-area-inset-top))}
+/* 固定表示（position:fixed）で広げると、iPhone XRでは848で切れた。ページそのものを長くする方法を試す */
+html.fill{min-height:calc(100% + env(safe-area-inset-top))}
+.fill body{min-height:calc(100dvh + env(safe-area-inset-top))}
 button{font:inherit;font-size:20px;min-height:52px;border:0;border-radius:0;background:var(--mark);color:#07301f;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #fill{background:none;color:var(--ink);border:2px solid var(--ink)}
