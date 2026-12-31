@@ -7,10 +7,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07442f">
 <link rel="manifest" href="manifest.webmanifest">
-<!-- iPhone用。帯の後ろまで地の色を広げる（設計書5.8） -->
+<!-- iPhone用。帯は default にする。black-translucent だと下に48の空きができる（設計書10.4） -->
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="イキヌキ">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
@@ -27,7 +27,7 @@
 <body>
 <!-- T-02: 画面の高さを測るための仮の画面。T-05でゲームの画面に置きかえる -->
 <main>
-  <h1>イキヌキ ＞ 画面の測定3</h1>
+  <h1>イキヌキ ＞ 画面の測定</h1>
   <p id="mode" role="status">測定中</p>
   <dl class="big">
     <div><dt>使える高さ</dt><dd id="useH">-</dd></div>
@@ -44,7 +44,6 @@
     <div><dt>vh／lvh／svh</dt><dd id="units">-</dd></div>
   </dl>
   <p class="note">白い枠が、使える範囲です。枠の線が4辺とも見えて、時計や操作バーに重ならなければOK。</p>
-  <button id="fill" type="button" aria-pressed="false">下まで広げる：OFF</button>
   <button id="copy" type="button">数値をコピー</button>
 </main>
 <script src="src/measure.js"></script>

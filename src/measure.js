@@ -51,7 +51,7 @@ function measure() {
     `使える高さ: ${v.useH} / 使える幅: ${v.useW}`,
     `上の余白: ${v.top} / 下の余白: ${v.bottom} / ${v.side}`,
     `dvh: ${v.dvh} / inner: ${v.inner} / 画面全体: ${v.screen} / 倍率: ${round(devicePixelRatio * 100) / 100}`,
-    `vh／lvh／svh: ${v.units} / 下まで広げる: ${root.classList.contains('fill') ? 'ON' : 'OFF'} / 枠の高さ: ${round(document.querySelector('main').getBoundingClientRect().height)} / 上下に動く量: ${root.scrollHeight - innerHeight}`,
+    `vh／lvh／svh: ${v.units} / 枠の高さ: ${round(document.querySelector('main').getBoundingClientRect().height)} / 上下に動く量: ${root.scrollHeight - innerHeight}`,
     `16の文字: ${v.font}`,
     navigator.userAgent,
   ].join('\n');
@@ -61,13 +61,6 @@ measure();
 // 開いた直後は余白の値が遅れて届くことがあるため、測り続ける
 setInterval(measure, 500);
 addEventListener('resize', measure);
-
-$('fill').addEventListener('click', () => {
-  const on = root.classList.toggle('fill');
-  $('fill').textContent = `下まで広げる：${on ? 'ON' : 'OFF'}`;
-  $('fill').setAttribute('aria-pressed', on);
-  measure();
-});
 
 $('copy').addEventListener('click', async () => {
   let ok = true;
