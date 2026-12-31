@@ -1,0 +1,22 @@
+:root{color-scheme:dark;--bg:#07442f;--ink:#f6fff4;--soft:#c3e6d4;--line:#74b397;--mark:#ffe66b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);overscroll-behavior:none}
+body{
+  min-height:100dvh;display:flex;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  color:var(--ink);font:400 16px/1.5 DotGothic16,"MS Gothic","Osaka-Mono","Noto Sans Mono CJK JP",monospace
+}
+main{width:100%;max-width:480px;margin:0 auto;border:2px solid var(--ink);padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+h1,p,dl,dd{margin:0}
+h1{font-size:18px;font-weight:400}
+#mode{border:2px solid var(--mark);color:var(--mark);padding:8px 10px;font-size:20px;line-height:1.35}
+#mode.no{border-style:dashed}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big div{border:2px solid var(--line);padding:6px 10px}
+.big dt{color:var(--soft)}
+.big dd{font-size:44px;line-height:1.15;color:var(--mark)}
+.sub div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:3px 0}
+.sub dt{color:var(--soft)}
+.note{color:var(--soft)}
+button{font:inherit;font-size:20px;min-height:52px;border:0;border-radius:0;background:var(--mark);color:#07301f;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}

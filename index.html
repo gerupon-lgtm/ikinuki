@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>イキヌキ</title>
+<meta name="description" content="ヒラメキ、スッキリ。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07442f">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- iPhone用。帯の後ろまで地の色を広げる（設計書5.8） -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="イキヌキ">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="icons/favicon-16.png" sizes="16x16" type="image/png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="イキヌキ">
+<meta property="og:description" content="ヒラメキ、スッキリ。">
+<meta property="og:url" content="https://ikinuki.sikumilab.com/">
+<meta property="og:image" content="https://ikinuki.sikumilab.com/icons/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- T-02: 画面の高さを測るための仮の画面。T-05でゲームの画面に置きかえる -->
+<main>
+  <h1>イキヌキ ＞ 画面の測定</h1>
+  <p id="mode" role="status">測定中</p>
+  <dl class="big">
+    <div><dt>使える高さ</dt><dd id="useH">-</dd></div>
+    <div><dt>使える幅</dt><dd id="useW">-</dd></div>
+    <div><dt>上の余白</dt><dd id="top">-</dd></div>
+    <div><dt>下の余白</dt><dd id="bottom">-</dd></div>
+  </dl>
+  <dl class="sub">
+    <div><dt>ページの高さ（dvh）</dt><dd id="dvh">-</dd></div>
+    <div><dt>ページの高さ（inner）</dt><dd id="inner">-</dd></div>
+    <div><dt>スマホの画面全体</dt><dd id="screen">-</dd></div>
+    <div><dt>左右の余白</dt><dd id="side">-</dd></div>
+    <div><dt>16の文字の実際</dt><dd id="font">-</dd></div>
+  </dl>
+  <p class="note">白い枠が、使える範囲です。枠の線が4辺とも見えて、時計や操作バーに重ならなければOK。</p>
+  <button id="copy" type="button">数値をコピー</button>
+</main>
+<script src="src/measure.js"></script>
+</body>
+</html>
